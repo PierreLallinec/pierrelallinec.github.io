@@ -75,7 +75,8 @@ const months = Array.from({ length: 12 }, (_, i) => i + 1);
             <div class="calendar-months">
               {months.map((month) => (
                 <div class="calendar-month">
-                  <span class="calendar-label">{t.months[month - 1]}</span>
+                  {/* translate="no" : la traduction automatique du navigateur change « May » en « Peut ». */}
+                  <span class="calendar-label" translate="no">{t.months[month - 1]}</span>
                   <svg data-month={month} viewBox={`0 0 ${cell * 7} ${cell * 6}`} aria-hidden="true" style={`--m: ${month}`}>
                     {monthCells(year, month, training.maj, training.debut).map(({ date, col, row }) => {
                       const minutes = training.days.get(date)?.total ?? 0;
