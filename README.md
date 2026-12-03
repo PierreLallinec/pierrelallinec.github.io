@@ -54,7 +54,7 @@ Règles de saisie :
 npm run donnees
 ```
 
-Le script lit, en lecture seule, la base du projet Personal trainer (`~/Claude/Projects/Personal trainer/db/training.duckdb`) et réécrit `src/data/entrainement.json`. Ce fichier ne contient que des minutes par jour et par discipline. Marche et randonnée sont exclues. Publier ensuite comme d'habitude.
+Le script lit, en lecture seule, la base du projet Personal trainer (`~/Claude/Projects/Personal trainer/db/training.duckdb`) et réécrit `src/data/entrainement.json`. Ce fichier ne contient que des minutes par jour et un nombre de séances par an, par discipline. Marche et randonnée sont exclues. Publier ensuite comme d'habitude.
 
 ## Modifier la page Parcours
 

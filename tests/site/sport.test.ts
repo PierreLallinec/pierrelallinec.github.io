@@ -176,6 +176,27 @@ describe('graphiques de la page Sport', () => {
     for (const title of titles.slice(0, 300)) expect(title).toMatch(/^[^:]*\S: \S/);
   });
 
+  it('annonce durée et nombre de séances sur chaque part de l’anneau', () => {
+    const totals = new Map(yearTotals(training).map((y) => [y.annee, y]));
+    const block = fr.querySelectorAll('[data-calendar-year]').at(-1)!;
+    const year = Number(block.getAttribute('data-calendar-year'));
+    const course = block.querySelector('circle[data-slice=course] title')!.text;
+    const n = training.seances.get(year)!.course;
+    expect(course).toBe(`Course à pied : ${Math.round(totals.get(year)!.course / 60)} h · ${n.toLocaleString('fr-FR')} séance${n > 1 ? 's' : ''}`);
+    for (const title of en.querySelectorAll('circle[data-slice] title')) expect(title.text).toMatch(/^[A-Z][a-z]+: \d+ h · [\d,]+ sessions?$/);
+    for (const doc of [fr, en]) expect(doc.querySelectorAll('[data-calendar] [data-tip]')).toHaveLength(1);
+  });
+
+  it('compte au moins une séance par jour pratiqué', () => {
+    for (const [year, counts] of training.seances) {
+      const days = [...training.days].filter(([date]) => date.startsWith(String(year)));
+      for (const key of ['natation', 'velo', 'course', 'muscu', 'autre'] as const) {
+        const active = days.filter(([, day]) => day[key] > 0).length;
+        expect(counts[key]).toBeGreaterThanOrEqual(active);
+      }
+    }
+  });
+
   it('ne publie que des durées', () => {
     const titles = fr.querySelectorAll('circle[data-day] title').map((t) => t.text);
     expect(titles.length).toBeGreaterThan(2900);

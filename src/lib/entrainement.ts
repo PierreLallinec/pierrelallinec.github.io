@@ -3,9 +3,12 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 
 const minutes = z.number().nonnegative();
+const count = z.number().int().nonnegative();
 
 const fileSchema = z.strictObject({
   maj: z.iso.date(),
+  // année → [natation, vélo, course, musculation, autre], en nombre de séances
+  seances: z.record(z.string().regex(/^\d{4}$/), z.tuple([count, count, count, count, count])),
   // [jour, natation, vélo, course, musculation, autre], en minutes
   jours: z.array(z.tuple([z.iso.date(), minutes, minutes, minutes, minutes, minutes])),
 });
@@ -29,6 +32,8 @@ export interface Training {
   /** Premier jour de données : avant lui, on ne sait rien, ce n'est pas du repos. */
   debut: string;
   days: Map<string, Day>;
+  /** Nombre de séances par année et par discipline. */
+  seances: Map<number, Record<Discipline, number>>;
 }
 
 export interface YearTotal extends Day {
@@ -53,7 +58,13 @@ export function parseTraining(jsonText: string): Training {
     days.set(date, { natation, velo, course, muscu, autre, total });
   }
   const debut = [...days.keys()].sort()[0] ?? result.data.maj;
-  return { maj: result.data.maj, debut, days };
+  const seances = new Map(
+    Object.entries(result.data.seances).map(([annee, counts]) => [
+      Number(annee),
+      Object.fromEntries(DISCIPLINES.map((key, i) => [key, counts[i]])) as Record<Discipline, number>,
+    ]),
+  );
+  return { maj: result.data.maj, debut, days, seances };
 }
 
 export function loadTraining(): Training {

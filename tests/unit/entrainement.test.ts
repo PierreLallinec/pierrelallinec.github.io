@@ -3,6 +3,7 @@ import { bucket, loadTraining, monthCells, parseTraining, ringSlices, yearTotals
 
 const sample = JSON.stringify({
   maj: '2025-02-03',
+  seances: { '2024': [1, 1, 2, 1, 1], '2025': [0, 0, 1, 0, 0] },
   jours: [
     ['2024-01-01', 30, 0, 45, 20, 0],
     ['2024-12-31', 0, 120, 0, 0, 15],
@@ -15,9 +16,11 @@ describe('parseTraining', () => {
     const training = parseTraining(sample);
     expect(training.maj).toBe('2025-02-03');
     expect(training.days.get('2024-01-01')).toEqual({ natation: 30, velo: 0, course: 45, muscu: 20, autre: 0, total: 95 });
+    expect(training.seances.get(2024)).toEqual({ natation: 1, velo: 1, course: 2, muscu: 1, autre: 1 });
   });
 
   it.each([
+    ['un nombre de séances négatif', sample.replace('[0,0,1,0,0]', '[0,0,-1,0,0]')],
     ['une date mal formée', sample.replace('2024-01-01', '01/01/2024')],
     ['des minutes négatives', sample.replace('"2024-01-01",30', '"2024-01-01",-30')],
     ['un jour en double', sample.replace('2024-12-31', '2024-01-01')],

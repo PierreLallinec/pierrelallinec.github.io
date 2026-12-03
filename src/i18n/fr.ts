@@ -49,6 +49,7 @@ export const fr = {
     strength: 'Musculation',
     ringUnit: 'heures',
     hours: 'h',
+    sessions: ['séance', 'séances'],
     progress: 'Progression',
     progressIntro: 'Chaque point est une course. Plus il est haut, plus le chrono est rapide.',
     progressTitles: { 'semi-marathon': 'Semi-marathon', '10 km': '10 km' } as Record<string, string>,

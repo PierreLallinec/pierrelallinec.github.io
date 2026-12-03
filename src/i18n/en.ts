@@ -51,6 +51,7 @@ export const en: Dict = {
     strength: 'Strength',
     ringUnit: 'hours',
     hours: 'h',
+    sessions: ['session', 'sessions'],
     progress: 'Progression',
     progressIntro: 'Each dot is a race. The higher the dot, the faster the time.',
     progressTitles: { 'semi-marathon': 'Half marathon', '10 km': '10 km' },

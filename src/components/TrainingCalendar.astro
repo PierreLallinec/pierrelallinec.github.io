@@ -20,6 +20,7 @@ const labels = { natation: t.splitLabels.natation, velo: t.splitLabels.velo, cou
 const round = (n: number) => Math.round(n * 100) / 100;
 // Le français met une espace avant les deux-points, l'anglais non.
 const colon = lang === 'fr' ? ' : ' : ': ';
+const sessions = (n: number) => `${n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US')} ${t.sessions[n > 1 ? 1 : 0]}`;
 const cell = 13;
 const months = Array.from({ length: 12 }, (_, i) => i + 1);
 ---
@@ -43,6 +44,7 @@ const months = Array.from({ length: 12 }, (_, i) => i + 1);
     {
       years.map((year) => {
         const total = totals.get(year);
+        const counts = training.seances.get(year);
         return (
           <section class="calendar-year" data-calendar-year={year}>
             <h3>{year}</h3>
@@ -60,7 +62,7 @@ const months = Array.from({ length: 12 }, (_, i) => i + 1);
                       stroke-dasharray={`${round(Math.max(0, slice.length - 1.5))} ${round(circumference)}`}
                       stroke-dashoffset={round(-slice.start)}
                     >
-                      <title>{`${labels[slice.key]}${colon}${Math.round(total[slice.key] / 60)} ${t.hours}`}</title>
+                      <title>{`${labels[slice.key]}${colon}${Math.round(total[slice.key] / 60)} ${t.hours} · ${sessions(counts?.[slice.key] ?? 0)}`}</title>
                     </circle>
                   ))}
                 </svg>
@@ -113,6 +115,7 @@ const months = Array.from({ length: 12 }, (_, i) => i + 1);
       ))
     }
   </ul>
+  <p class="calendar-tip" data-tip hidden><strong data-tip-head></strong><span data-tip-body></span></p>
 </div>
 
 <script>
@@ -149,5 +152,42 @@ const months = Array.from({ length: 12 }, (_, i) => i + 1);
     };
     strip.addEventListener('scroll', sync, { passive: true });
     sync();
+
+    // Infobulle : au survol à la souris, au toucher sur téléphone. Le texte vient des <title>, qui restent le repli sans script.
+    const tip = calendar.querySelector<HTMLElement>('[data-tip]')!;
+    const head = tip.querySelector<HTMLElement>('[data-tip-head]')!;
+    const body = tip.querySelector<HTMLElement>('[data-tip-body]')!;
+    for (const title of calendar.querySelectorAll('circle > title')) {
+      // Retiré du rendu pour ne pas doubler l'infobulle native.
+      (title.parentElement as unknown as SVGElement).dataset.tip = title.textContent ?? '';
+      title.remove();
+    }
+    const hide = () => {
+      tip.hidden = true;
+    };
+    const show = (target: Element, x: number, y: number) => {
+      const [label, ...rest] = (target as SVGElement).dataset.tip!.split(/ ?: /);
+      head.textContent = label;
+      body.textContent = rest.join(' : ');
+      tip.hidden = false;
+      // Placée au-dessus du pointeur : la boîte d'une part d'anneau est l'anneau entier, elle ne dit pas où est la part.
+      const width = tip.offsetWidth;
+      const left = Math.min(Math.max(8, x - width / 2), document.documentElement.clientWidth - width - 8);
+      const above = y - tip.offsetHeight - 14;
+      tip.style.left = `${left}px`;
+      tip.style.top = `${above < 8 ? y + 20 : above}px`;
+    };
+    calendar.addEventListener('pointerover', (event) => {
+      const target = (event.target as Element).closest('[data-tip]:not(.calendar-tip)');
+      if (target) show(target, event.clientX, event.clientY);
+      else if (event.pointerType === 'mouse') hide();
+    });
+    calendar.addEventListener('pointerleave', hide);
+    // Au toucher, l'infobulle reste jusqu'au prochain geste ailleurs.
+    document.addEventListener('pointerdown', (event) => {
+      if (!(event.target as Element).closest?.('circle[data-tip]')) hide();
+    });
+    strip.addEventListener('scroll', hide, { passive: true });
+    window.addEventListener('scroll', hide, { passive: true });
   }
 </script>
